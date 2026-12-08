@@ -1603,6 +1603,8 @@ def BuildKeyMap(misc_info, key_mapping_options):
           devkeydir + "/sdk_sandbox": d + "/sdk_sandbox",
           devkeydir + "/bluetooth": d + "/bluetooth",
       })
+      if os.path.isfile(d + "/nfc.pk8") and os.path.isfile(d + "/nfc.x509.pem"):
+        OPTIONS.key_map[devkeydir + "/nfc"] = d + "/nfc"
     else:
       OPTIONS.key_map[s] = d
 
