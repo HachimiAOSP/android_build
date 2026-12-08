@@ -496,6 +496,12 @@ endif
 # See envsetup.mk for a description of SCAN_EXCLUDE_DIRS
 FIND_LEAVES_EXCLUDES := $(addprefix --prune=, $(SCAN_EXCLUDE_DIRS) .repo .git)
 
+ifeq ($(or $(LINEAGE_BUILD),$(HACHIMI_BUILD)),)
+  ifneq ($(filter hachimi_% lineage_%,$(TARGET_PRODUCT)),)
+    HACHIMI_BUILD := $(patsubst hachimi_%,%,$(patsubst lineage_%,%,$(TARGET_PRODUCT)))
+  endif
+endif
+
 ifneq ($(or $(LINEAGE_BUILD),$(HACHIMI_BUILD)),)
 include vendor/lineage/config/BoardConfigLineage.mk
 endif
@@ -618,6 +624,13 @@ endif
 
 # ---------------------------------------------------------------
 # Whether we can expect a full build graph
+# Lean manifests omit platform/cts or platform/test/suite_harness; defer missing
+# dependencies on unbuilt test modules while keeping errors for built targets.
+ifeq ($(ALLOW_MISSING_DEPENDENCIES),)
+  ifeq ($(and $(wildcard cts/Android.bp),$(wildcard test/suite_harness/Android.bp)),)
+    ALLOW_MISSING_DEPENDENCIES := true
+  endif
+endif
 ALLOW_MISSING_DEPENDENCIES := $(filter true,$(ALLOW_MISSING_DEPENDENCIES))
 ifneq ($(TARGET_BUILD_APPS),)
 ALLOW_MISSING_DEPENDENCIES := true
