@@ -836,10 +836,16 @@ endef
 
 # $(1): the prefix of the module doing the linking
 # $(2): the prefix of the linked module
+ifneq ($(KATI_SOONG_PARTIAL_ANALYSIS),true)
 define link-type-error
 $(shell $(call echo-error,$($(1).MAKEFILE),"$(call link-type-name,$(1)) ($($(1).TYPE)) can not link against $(call link-type-name,$(2)) ($(3))"))\
 $(eval link_type_error := true)
 endef
+else
+define link-type-error
+$(eval $(1).MISSING := true)
+endef
+endif
 
 link-type-missing :=
 ifneq ($(ALLOW_MISSING_DEPENDENCIES),true)
