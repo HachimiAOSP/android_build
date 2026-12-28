@@ -2794,6 +2794,12 @@ $(INSTALLED_RECOVERY_BUILD_PROP_TARGET): \
 	$(hide) cat $(INSTALLED_ODM_BUILD_PROP_TARGET) >> $@
 	$(hide) cat $(INSTALLED_PRODUCT_BUILD_PROP_TARGET) >> $@
 	$(hide) cat $(INSTALLED_SYSTEM_EXT_BUILD_PROP_TARGET) >> $@
+ifneq (,$(filter hachimi_%,$(TARGET_PRODUCT)))
+ifeq ($(TARGET_BUILD_VARIANT),userdebug)
+	# Allow adb root in Recovery even when the product disables it in Android.
+	$(hide) sed -i 's/^ro[.]debuggable=0$$/ro.debuggable=1/' $@
+endif
+endif
 	$(call append-recovery-ui-properties,$(PRIVATE_RECOVERY_UI_PROPERTIES),$@)
 
 $(call declare-1p-target,$(INSTALLED_RECOVERY_BUILD_PROP_TARGET),build)
