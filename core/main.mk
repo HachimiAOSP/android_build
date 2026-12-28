@@ -1065,7 +1065,8 @@ ifeq ($(HOST_OS),darwin)
   product_target_FILES :=
   product_host_FILES := $(call host-installed-files,$(INTERNAL_PRODUCT))
 else ifdef FULL_BUILD
-  ifneq (true,$(ALLOW_MISSING_DEPENDENCIES))
+  # Partial graphs still include the product package lists and host tools.
+  ifneq (true,$(filter-out $(KATI_SOONG_PARTIAL_ANALYSIS),$(ALLOW_MISSING_DEPENDENCIES)))
     # Check to ensure that all modules in PRODUCT_PACKAGES exist (opt in per product)
     ifeq (true,$(PRODUCT_ENFORCE_PACKAGES_EXIST))
       _allow_list := $(PRODUCT_ENFORCE_PACKAGES_EXIST_ALLOW_LIST)
